@@ -1,0 +1,23 @@
+# Node
+agent-ui/node_modules
+agent-ui/.next
+agent-ui/.env*.local
+agent-ui/package-lock.json
+designers-app/node_modules
+
+# Python / uv
+server/.venv
+**/__pycache__
+**/*.pyc
+**/*.pyo
+server/agno.db
+server/exports
+
+# Git / editor
+.git
+.github
+.vscode
+**/.DS_Store
+
+# Docs
+*.md

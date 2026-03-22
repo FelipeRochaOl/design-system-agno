@@ -1,0 +1,43 @@
+services:
+  # ── Backend: FastAPI + Agno AgentOS ─────────────────────────────────────────
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - "7777:7777"
+    env_file:
+      - server/.env
+    volumes:
+      - ./server:/app/server
+      - ./prompt:/app/prompt
+    environment:
+      - HOST_PROJECT_DIR=${PWD}
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python3",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:7777/agents')",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ── Frontend: Next.js agent-ui ───────────────────────────────────────────────
+  agent-ui:
+    build:
+      context: ./agent-ui
+      dockerfile: Dockerfile
+      args:
+        # Baked at build time — browser connects to the host-exposed port
+        NEXT_PUBLIC_OS_API_URL: http://localhost:7777
+    ports:
+      - "3000:3000"
+    depends_on:
+      server:
+        condition: service_healthy
+    restart: unless-stopped
